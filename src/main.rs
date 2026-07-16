@@ -1,5 +1,8 @@
 #![recursion_limit = "256"]
 
+mod model;
+
+use crate::model::ModelConfig;
 use burn::backend::Wgpu;
 use burn::tensor::Tensor;
 
@@ -13,4 +16,10 @@ fn main() {
 
     // Print the element-wise addition (done with the WGPU backend) of the two tensors.
     println!("{}", tensor_1 + tensor_2);
+
+    type MyBackend = Wgpu<f32, i32>;
+
+    let model = ModelConfig::new(10, 512).init::<MyBackend>(&device);
+
+    println!("{:?}", model);
 }
