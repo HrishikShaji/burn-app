@@ -1,25 +1,26 @@
 #![recursion_limit = "256"]
 
+mod data;
 mod model;
+mod training;
 
-use crate::model::ModelConfig;
-use burn::backend::Wgpu;
-use burn::tensor::Tensor;
+use crate::{model::ModelConfig, training::TrainingConfig};
+use burn::{
+    backend::{Autodiff, Wgpu},
+    optim::AdamConfig,
+};
 
 type Backend = Wgpu;
 
 fn main() {
-    let device = Default::default();
-    // Creation of two tensors, the first with explicit values and the second one with ones, with the same shape as the first
-    let tensor_1 = Tensor::<Backend, 2>::from_data([[2., 3.], [4., 5.]], &device);
-    let tensor_2 = Tensor::<Backend, 2>::ones_like(&tensor_1);
-
-    // Print the element-wise addition (done with the WGPU backend) of the two tensors.
-    println!("{}", tensor_1 + tensor_2);
-
     type MyBackend = Wgpu<f32, i32>;
+    type MyAutodiffBackend = Autodiff<MyBackend>;
 
-    let model = ModelConfig::new(10, 512).init::<MyBackend>(&device);
-
-    println!("{:?}", model);
+    let device = burn::backend::wgpu::WgpuDevice::default();
+    let artifact_dir = "/tmp/guide";
+    crate::training::train::<MyAutodiffBackend>(
+        artifact_dir,
+        TrainingConfig::new(ModelConfig::new(10, 512), AdamConfig::new()),
+        device.clone(),
+    );
 }
